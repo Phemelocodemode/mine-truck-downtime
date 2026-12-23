@@ -61,7 +61,7 @@ counter are drawn by DAX measures, with no custom visuals.
 
 ## Run it
 
-Tested with Python 3.13 on Windows.
+Tested with Python 3.13 on Windows and Linux.
 
 ```
 python -m venv .venv
