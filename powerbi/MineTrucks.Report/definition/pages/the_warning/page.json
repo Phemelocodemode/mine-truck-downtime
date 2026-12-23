@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "the_warning",
+  "displayName": "The warning",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "example",
+      "target": "lamps",
+      "type": "NoFilter"
+    },
+    {
+      "source": "example",
+      "target": "by_limit",
+      "type": "NoFilter"
+    },
+    {
+      "source": "by_limit",
+      "target": "lamps",
+      "type": "NoFilter"
+    },
+    {
+      "source": "by_limit",
+      "target": "example",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+table 'Swap ages'
+	lineageTag: bc682f48-ddf7-51d3-9218-069ff8a090c0
+
+	measure 'Part chosen' = SELECTEDVALUE('Swap ages'[Part], "Brake pump")
+		lineageTag: a59f947f-23bb-5c71-9b3f-838b8c02ed98
+
+	measure 'Age chosen' = SELECTEDVALUE(Ages[Age], 800)
+		formatString: #,0
+		lineageTag: 83717bff-d42a-5021-846d-2d14fc361390
+
+	/// Hours down for every 1,000 hours of hauling, if every part is swapped at this age
+	measure 'With swaps' = VAR _p = [Part chosen] RETURN CALCULATE(AVERAGE('Swap ages'[Lost]), 'Swap ages'[Part] = _p)
+		formatString: 0
+		lineageTag: 2da865fa-d2e7-554b-aa79-f9f802366049
+
+	/// Hours down today: the part is only changed when it breaks
+	measure Today = VAR _p = [Part chosen] RETURN IF(NOT ISBLANK([With swaps]), CALCULATE(MAX('Swap ages'[Today lost]), REMOVEFILTERS('Swap ages'), 'Swap ages'[Part] = _p))
+		formatString: 0
+		lineageTag: 77a39679-c3ce-5d82-be7a-56889fd3ba7e
+
+	measure 'Graphic: odometer' =
+			VAR _p = [Part chosen] VAR _a = [Age chosen] VAR _n = CALCULATE(MAX('Swap ages'[Lost]), REMOVEFILTERS('Swap ages'), 'Swap ages'[Part] = _p, 'Swap ages'[Age] = _a) VAR _t = CALCULATE(MAX('Swap ages'[Today lost]), REMOVEFILTERS('Swap ages'), 'Swap ages'[Part] = _p) VAR _s = CALCULATE(MAX('Swap ages'[Survives]), REMOVEFILTERS('Swap ages'), 'Swap ages'[Part] = _p, 'Swap ages'[Age] = _a) VAR _u = CALCULATE(MAX('Swap ages'[Parts used]), REMOVEFILTERS('Swap ages'), 'Swap ages'[Part] = _p, 'Swap ages'[Age] = _a) VAR _v = CALCULATE(MAX('Swap ages'[Parts today]), REMOVEFILTERS('Swap ages'), 'Swap ages'[Part] = _p)
+			VAR _m = MAX(_n, _t) VAR _txt = FORMAT(_a, "0000")
+			VAR _dig = CONCATENATEX(GENERATESERIES(0, 3), "<rect x='" & (52 + [Value] * 74) & "' y='130' width='66' height='92' rx='6' fill='#FFFFFF'/><text x='" & (85 + [Value] * 74) & "' y='200' font-family='Arial Black,Arial' font-size='62' font-weight='900' text-anchor='middle' fill='#33211A'>" & MID(_txt, [Value] + 1, 1) & "</text>", "", [Value])
+			VAR _ok = NOT ISBLANK(_n)
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='880' height='440' viewBox='0 0 880 440'>" & "<text x='28' y='54' font-family='Arial Black,Arial' font-size='28' font-weight='900' fill='#33211A' text-anchor='start'>When should we swap a part?</text>" & "<text x='28' y='84' font-family='Arial,Segoe UI' font-size='15' font-weight='400' fill='#7A6153' text-anchor='start'>" & _p & ": change it before it breaks, or wait until it does?" & "</text>" & "<rect x='28' y='106' width='344' height='140' rx='14' fill='#33211A'/>" & _dig & "<text x='200' y='272' font-family='Arial,Segoe UI' font-size='16' font-weight='700' fill='#33211A' text-anchor='middle'>hauling hours, then swap it</text>" & "<text x='28' y='324' font-family='Arial,Segoe UI' font-size='17' font-weight='700' fill='#33211A' text-anchor='start'>" & IF(_ok, FORMAT(_s, "0%", "en-US") & " of them get this far without breaking", "Too few of them ever got this far") & "</text>" & "<text x='28' y='354' font-family='Arial,Segoe UI' font-size='17' font-weight='700' fill='#33211A' text-anchor='start'>" & IF(_ok, "Parts used: " & FORMAT(DIVIDE(_u, _v), "0.0", "en-US") & " times as many as today") & "</text>" & "<text x='28' y='384' font-family='Arial,Segoe UI' font-size='14' font-weight='400' fill='#7A6153' text-anchor='start'>Hours down count repairs and planned swaps together.</text>" & "<text x='28' y='404' font-family='Arial,Segoe UI' font-size='14' font-weight='400' fill='#7A6153' text-anchor='start'>They come from the first year only.</text>" & "<text x='450' y='128' font-family='Arial,Segoe UI' font-size='15' font-weight='600' fill='#7A6153' text-anchor='start'>Hours down for every 1,000 hours of hauling</text>" & "<path d='M" & (545 - INT(DIVIDE(_t, _m) * 92)) & ",380 L" & (545 - INT(DIVIDE(_t, _m) * 60)) & "," & (380 - INT(DIVIDE(_t, _m) * 70)) & " L" & (545 - INT(DIVIDE(_t, _m) * 28)) & "," & (380 - INT(DIVIDE(_t, _m) * 150)) & " L" & (545 + INT(DIVIDE(_t, _m) * 18)) & "," & (380 - INT(DIVIDE(_t, _m) * 168)) & " L" & (545 + INT(DIVIDE(_t, _m) * 54)) & "," & (380 - INT(DIVIDE(_t, _m) * 96)) & " L" & (545 + INT(DIVIDE(_t, _m) * 92)) & ",380Z' fill='#74808A' stroke='#74808A' stroke-width='6' stroke-linejoin='round'/>" & "<text x='545' y='" & (360 - INT(DIVIDE(_t, _m) * 168)) & "' font-family='Arial Black,Arial' font-size='40' font-weight='900' fill='#74808A' text-anchor='middle'>" & FORMAT(_t, "0", "en-US") & "</text>" & "<text x='545' y='408' font-family='Arial,Segoe UI' font-size='16' font-weight='700' fill='#33211A' text-anchor='middle'>Today</text>" & "<path d='M" & (765 - INT(DIVIDE(_n, _m) * 92)) & ",380 L" & (765 - INT(DIVIDE(_n, _m) * 60)) & "," & (380 - INT(DIVIDE(_n, _m) * 70)) & " L" & (765 - INT(DIVIDE(_n, _m) * 28)) & "," & (380 - INT(DIVIDE(_n, _m) * 150)) & " L" & (765 + INT(DIVIDE(_n, _m) * 18)) & "," & (380 - INT(DIVIDE(_n, _m) * 168)) & " L" & (765 + INT(DIVIDE(_n, _m) * 54)) & "," & (380 - INT(DIVIDE(_n, _m) * 96)) & " L" & (765 + INT(DIVIDE(_n, _m) * 92)) & ",380Z' fill='#B8452B' stroke='#B8452B' stroke-width='6' stroke-linejoin='round'/>" & "<text x='765' y='" & (360 - INT(DIVIDE(_n, _m) * 168)) & "' font-family='Arial Black,Arial' font-size='40' font-weight='900' fill='#B8452B' text-anchor='middle'>" & FORMAT(_n, "0", "en-US") & "</text>" & "<text x='765' y='408' font-family='Arial,Segoe UI' font-size='16' font-weight='700' fill='#33211A' text-anchor='middle'>With this swap age</text>" & "<path d='M440,381 H860' stroke='#33211A' stroke-width='3'/>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 3c8380e6-b0de-525b-b66e-9be3506ed2f4
+		dataCategory: ImageUrl
+
+	column Part
+		dataType: string
+		lineageTag: 0d0aaad8-f27f-5ab3-b31e-e9ea9d7bf37a
+		summarizeBy: none
+		sourceColumn: part
+
+	column Age
+		dataType: int64
+		lineageTag: 8b1df39f-b2b9-59cb-931d-29ba0e8c1032
+		summarizeBy: none
+		sourceColumn: age
+
+	column Survives
+		dataType: double
+		isHidden
+		lineageTag: f45b93a8-aa89-533b-bbca-6acc8dc6a918
+		summarizeBy: none
+		sourceColumn: survives
+
+	column Lost
+		dataType: double
+		isHidden
+		lineageTag: 9793edc4-ad0b-5000-b50c-839b00534f9b
+		summarizeBy: none
+		sourceColumn: lost_per_1000
+
+	column 'Parts used'
+		dataType: double
+		isHidden
+		lineageTag: 27c0ca87-f751-5e29-bb92-b7bcc0da38bd
+		summarizeBy: none
+		sourceColumn: parts_per_1000
+
+	column 'Today lost'
+		dataType: double
+		isHidden
+		lineageTag: 64339868-fd10-59fd-a8c8-539639966d13
+		summarizeBy: none
+		sourceColumn: today_per_1000
+
+	column 'Parts today'
+		dataType: double
+		isHidden
+		lineageTag: 7e8f8d4c-4395-5ef2-ab11-a47e87338bb0
+		summarizeBy: none
+		sourceColumn: today_parts_per_1000
+
+	partition 'Swap ages' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\swap_ages.parquet"))
+				in
+				    Source

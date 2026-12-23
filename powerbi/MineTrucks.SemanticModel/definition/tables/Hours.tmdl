@@ -1,0 +1,66 @@
+table Hours
+	lineageTag: 9ccab447-22dc-5210-b2da-4890a49dfcfd
+
+	/// Of the 24 hours in a day, how many went to this
+	measure 'Hours a day' = DIVIDE(SUM(Hours[Hours]), CALCULATE(SUM(Hours[Hours]), REMOVEFILTERS(Hours[Status]))) * 24
+		formatString: 0.0
+		lineageTag: 78a584a3-b2c2-59da-8c92-26eb232c0bb7
+
+	measure 'Graphic: layers' =
+			VAR _h0 = CALCULATE([Hours a day], Hours[Status] = "Hauling")
+			VAR _h1 = CALCULATE([Hours a day], Hours[Status] = "Queueing")
+			VAR _h2 = CALCULATE([Hours a day], Hours[Status] IN {"Shift change", "Service", "Rain", "Planned swap"})
+			VAR _h3 = CALCULATE([Hours a day], Hours[Status] = "Breakdown")
+			VAR _y0 = 200
+			VAR _y1 = _y0 + INT(_h0 * 216 / 10)
+			VAR _y2 = _y1 + INT(_h1 * 216 / 10)
+			VAR _y3 = _y2 + INT(_h2 * 216 / 10)
+			VAR _y4 = _y3 + INT(_h3 * 216 / 10)
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='700' height='720' viewBox='0 0 700 720'>" & "<text x='28' y='54' font-family='Arial Black,Arial' font-size='28' font-weight='900' fill='#33211A' text-anchor='start'>Where do the 24 hours go?</text>" & "<text x='28' y='82' font-family='Arial,Segoe UI' font-size='15' font-weight='400' fill='#7A6153' text-anchor='start'>" & IF(HASONEVALUE(Trucks[Truck]), "Truck " & SELECTEDVALUE(Trucks[Truck]), "An average day of a truck") & ". Each layer is as thick as its hours" & "</text>" & "<path d='M0," & _y0 & " q60,9 120,0 t120,0 t120,0 t120,0 t120,0 t120,0 V740 H0Z' fill='#B8452B'/>" & "<circle cx='6' cy='215' r='2' fill='#9C361F'/><circle cx='103' cy='276' r='3' fill='#9C361F'/><circle cx='200' cy='337' r='4' fill='#9C361F'/><circle cx='297' cy='398' r='5' fill='#9C361F'/><circle cx='394' cy='459' r='2' fill='#9C361F'/><circle cx='491' cy='520' r='3' fill='#9C361F'/><circle cx='588' cy='271' r='4' fill='#9C361F'/><circle cx='685' cy='332' r='5' fill='#9C361F'/><circle cx='92' cy='393' r='2' fill='#9C361F'/><circle cx='189' cy='454' r='3' fill='#9C361F'/><circle cx='286' cy='515' r='4' fill='#9C361F'/><circle cx='383' cy='266' r='5' fill='#9C361F'/><circle cx='480' cy='327' r='2' fill='#9C361F'/><circle cx='577' cy='388' r='3' fill='#9C361F'/><circle cx='674' cy='449' r='4' fill='#9C361F'/><circle cx='81' cy='510' r='5' fill='#9C361F'/><circle cx='178' cy='261' r='2' fill='#9C361F'/><circle cx='275' cy='322' r='3' fill='#9C361F'/><circle cx='372' cy='383' r='4' fill='#9C361F'/><circle cx='469' cy='444' r='5' fill='#9C361F'/><circle cx='566' cy='505' r='2' fill='#9C361F'/><circle cx='663' cy='256' r='3' fill='#9C361F'/><circle cx='70' cy='317' r='4' fill='#9C361F'/><circle cx='167' cy='378' r='5' fill='#9C361F'/><circle cx='264' cy='439' r='2' fill='#9C361F'/><circle cx='361' cy='500' r='3' fill='#9C361F'/><circle cx='458' cy='251' r='4' fill='#9C361F'/><circle cx='555' cy='312' r='5' fill='#9C361F'/><circle cx='652' cy='373' r='2' fill='#9C361F'/><circle cx='59' cy='434' r='3' fill='#9C361F'/><circle cx='156' cy='495' r='4' fill='#9C361F'/><circle cx='253' cy='246' r='5' fill='#9C361F'/><circle cx='350' cy='307' r='2' fill='#9C361F'/><circle cx='447' cy='368' r='3' fill='#9C361F'/><circle cx='544' cy='429' r='4' fill='#9C361F'/><circle cx='641' cy='490' r='5' fill='#9C361F'/><circle cx='48' cy='241' r='2' fill='#9C361F'/><circle cx='145' cy='302' r='3' fill='#9C361F'/><circle cx='242' cy='363' r='4' fill='#9C361F'/><circle cx='339' cy='424' r='5' fill='#9C361F'/><circle cx='436' cy='485' r='2' fill='#9C361F'/><circle cx='533' cy='236' r='3' fill='#9C361F'/><circle cx='630' cy='297' r='4' fill='#9C361F'/><circle cx='37' cy='358' r='5' fill='#9C361F'/><circle cx='134' cy='419' r='2' fill='#9C361F'/><circle cx='231' cy='480' r='3' fill='#9C361F'/>" & "<path d='M0," & _y1 & " q60,-9 120,0 t120,0 t120,0 t120,0 t120,0 t120,0 V740 H0Z' fill='#DE9B35'/>" & "<path d='M0," & _y2 & " q60,9 120,0 t120,0 t120,0 t120,0 t120,0 t120,0 V740 H0Z' fill='#EBC489'/>" & "<path d='M0," & _y3 & " q60,-9 120,0 t120,0 t120,0 t120,0 t120,0 t120,0 V740 H0Z' fill='#33211A'/>" & "<defs><g id='tr'><path d='M4,14 L96,6 L100,14 L80,18 L70,44 L22,44 Z' fill='#F6B40E'/><path d='M78,20 h20 l6,16 v14 h-34 v-8z' fill='#F6B40E'/><path d='M84,24 h11 l4,10 h-15z' fill='#33211A'/><rect x='20' y='44' width='84' height='7' fill='#33211A'/><circle cx='34' cy='54' r='14' fill='#33211A'/><circle cx='88' cy='54' r='14' fill='#33211A'/><circle cx='34' cy='54' r='5' fill='#F6B40E'/><circle cx='88' cy='54' r='5' fill='#F6B40E'/></g></defs><use href='#tr' x='0' y='0' transform='translate(500,121) scale(1.15)'/><use href='#tr' transform='translate(330,140) scale(.86)' opacity='.92'/>" & IF(_h0 * 21 > 20, "<text x='30' y='" & (INT((_y0 + _y1) / 2) + 7) & "' font-family='Arial,Segoe UI' font-size='17' font-weight='700' fill='#FFFFFF' text-anchor='start'>Hauling</text>" & "<text x='664' y='" & (INT((_y0 + _y1) / 2) + 9) & "' font-family='Arial,Segoe UI' font-size='54' font-weight='900' fill='#FFFFFF' text-anchor='end'>" & FORMAT(_h0, "0.0", "en-US") & " hours</text>", "") & IF(_h1 * 21 > 20, "<text x='30' y='" & (INT((_y1 + _y2) / 2) + 7) & "' font-family='Arial,Segoe UI' font-size='17' font-weight='700' fill='#33211A' text-anchor='start'>Waiting in a queue</text>" & "<text x='664' y='" & (INT((_y1 + _y2) / 2) + 9) & "' font-family='Arial,Segoe UI' font-size='20' font-weight='900' fill='#33211A' text-anchor='end'>" & FORMAT(_h1, "0.0", "en-US") & " hours</text>", "") & IF(_h2 * 21 > 20, "<text x='30' y='" & (INT((_y2 + _y3) / 2) + 7) & "' font-family='Arial,Segoe UI' font-size='17' font-weight='700' fill='#33211A' text-anchor='start'>Shift change, service, rain</text>" & "<text x='664' y='" & (INT((_y2 + _y3) / 2) + 9) & "' font-family='Arial,Segoe UI' font-size='20' font-weight='900' fill='#33211A' text-anchor='end'>" & FORMAT(_h2, "0.0", "en-US") & " hours</text>", "") & IF(_h3 * 21 > 20, "<text x='30' y='" & (INT((_y3 + _y4) / 2) + 7) & "' font-family='Arial,Segoe UI' font-size='17' font-weight='700' fill='#F6B40E' text-anchor='start'>Broken down</text>" & "<text x='664' y='" & (INT((_y3 + _y4) / 2) + 9) & "' font-family='Arial,Segoe UI' font-size='20' font-weight='900' fill='#F6B40E' text-anchor='end'>" & FORMAT(_h3, "0.0", "en-US") & " hours</text>", "") & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: 4329987c-aa12-5f1f-ad83-cb745d0c4f89
+		dataCategory: ImageUrl
+
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: mmm yy
+		lineageTag: 845e9295-ad67-5967-b277-0c6ea1eb88af
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Truck
+		dataType: int64
+		isHidden
+		lineageTag: 078a8b22-9719-5591-b328-e3c099c0c6e3
+		summarizeBy: none
+		sourceColumn: truck_id
+
+	column Status
+		dataType: string
+		lineageTag: 3ccf33a5-abbf-521f-a428-95a0f134513f
+		summarizeBy: none
+		sourceColumn: status
+
+	column Hours
+		dataType: int64
+		lineageTag: 3ad0187b-8f32-5b87-b414-1e37c3d94a47
+		summarizeBy: none
+		sourceColumn: hours
+
+	column Tonnes
+		dataType: double
+		lineageTag: e466fbf0-6698-523e-9691-39f688b57efb
+		summarizeBy: none
+		sourceColumn: tonnes
+
+	partition Hours = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\hours.parquet"))
+				in
+				    Source

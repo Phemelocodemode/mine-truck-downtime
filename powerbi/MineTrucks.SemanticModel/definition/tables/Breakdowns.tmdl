@@ -1,0 +1,55 @@
+table Breakdowns
+	lineageTag: aa25d5f5-5678-59ca-a28a-585807e1c993
+
+	/// Hours that trucks stood still for repairs
+	measure 'Hours lost' = SUM(Breakdowns[Hours])
+		formatString: #,0
+		lineageTag: 271ac7a3-3dcb-5c7f-8063-a01c35e33ad6
+
+	/// Hours a day in repair, for one truck
+	measure 'Hours lost, a day' = DIVIDE(SUM(Breakdowns[Hours]), CALCULATE(SUM(Hours[Hours]), REMOVEFILTERS(Hours[Status]))) * 24
+		formatString: 0.0
+		lineageTag: 9ceed24f-da79-5a69-a18d-67debe807247
+
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: mmm yy
+		lineageTag: c7bd7f34-0681-554b-9edf-75611cc4ce4b
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Truck
+		dataType: int64
+		isHidden
+		lineageTag: 581a4580-b5f6-5531-830f-9121ca5ad09d
+		summarizeBy: none
+		sourceColumn: truck_id
+
+	column Part
+		dataType: string
+		lineageTag: 40ac2697-d178-5643-b7ec-5f441497f010
+		summarizeBy: none
+		sourceColumn: part
+
+	column Breakdowns
+		dataType: int64
+		lineageTag: 46068835-493f-5707-b3eb-11055b1aa0b8
+		summarizeBy: none
+		sourceColumn: breakdowns
+
+	column Hours
+		dataType: double
+		lineageTag: 5965f4f7-82de-5ab9-885f-3d279f012828
+		summarizeBy: none
+		sourceColumn: hours
+
+	partition Breakdowns = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\breakdowns.parquet"))
+				in
+				    Source

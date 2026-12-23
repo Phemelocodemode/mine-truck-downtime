@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "note",
+  "position": {
+    "x": 894,
+    "y": 172,
+    "z": 10000,
+    "height": 250,
+    "width": 362,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Why the second one wins",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#33211A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "On a hot afternoon every truck runs hot, so a fixed limit shouts about healthy ones too. Set it at 14 to make it quiet, and it misses more than half.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#7A6153"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "So the second alarm asks a better question: is this truck hotter than the others, right now?",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#7A6153"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "About 1 in 5 breakdowns never run hot first. No alarm on temperature can see those.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#7A6153"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

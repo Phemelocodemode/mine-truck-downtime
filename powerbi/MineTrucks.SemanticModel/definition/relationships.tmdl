@@ -1,0 +1,15 @@
+relationship bef7a888-e2f3-5ff4-b1fe-c0bf848efed6
+	fromColumn: Hours.Truck
+	toColumn: Trucks.Truck
+
+relationship 197faf7b-07fc-5a47-ae4b-58a894648175
+	fromColumn: Breakdowns.Truck
+	toColumn: Trucks.Truck
+
+relationship 9cd3d13d-ba55-5fcb-9a72-57e46230c92a
+	fromColumn: Hours.Month
+	toColumn: Months.Month
+
+relationship 28edc210-a0bd-5b2e-b993-c62e9a77499f
+	fromColumn: Breakdowns.Month
+	toColumn: Months.Month

@@ -1,0 +1,21 @@
+table Months
+	lineageTag: 49ee3186-e713-5c0f-8c42-75b7ae8f7d17
+
+	column Month
+		dataType: dateTime
+		isKey
+		formatString: mmm yy
+		lineageTag: ecef9739-00ef-590c-a706-ffa8d1413f09
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Months = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\hours.parquet")),
+				    Months = Table.Distinct(Table.SelectColumns(Source, {"month"}))
+				in
+				    Months

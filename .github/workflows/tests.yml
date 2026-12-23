@@ -1,0 +1,31 @@
+# Builds everything from scratch on a clean machine each time the code changes.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Make the data, load it in two steps, compare with the truth
+        run: python run.py
+
+      - name: Results must match the published ones
+        run: git diff --exit-code analysis/results.md

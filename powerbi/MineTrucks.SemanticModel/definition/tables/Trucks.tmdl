@@ -1,0 +1,23 @@
+table Trucks
+	lineageTag: 5b351a54-7610-5e10-a9fc-5b61dcf90541
+
+	column Truck
+		dataType: int64
+		isKey
+		lineageTag: 0ef5886f-77df-5600-b57b-3b423d8784bd
+		summarizeBy: none
+		sourceColumn: Truck
+
+	column Model
+		dataType: string
+		lineageTag: 5b585195-2bd6-5410-8b72-c75f1493852e
+		summarizeBy: none
+		sourceColumn: Model
+
+	partition Trucks = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromList({1..48}, each {_, if _ <= 12 then "Older trucks" else "Newer trucks"}, type table [Truck = Int64.Type, Model = text])
+				in
+				    Source

@@ -1,0 +1,38 @@
+table Example
+	lineageTag: fec268ea-5add-5ec1-af23-6aa196905e4f
+
+	measure 'This truck' = AVERAGE(Example[This truck C])
+		formatString: 0
+		lineageTag: 40539eee-cfc4-5ae7-8277-20c15c0ce881
+
+	measure 'The other trucks' = AVERAGE(Example[Other trucks C])
+		formatString: 0
+		lineageTag: d94da5c8-dbd4-5d68-8df1-8088ad332c47
+
+	column 'Hours to go'
+		dataType: int64
+		lineageTag: 789b5306-86f0-5b35-97d1-f38290e70981
+		summarizeBy: none
+		sourceColumn: hours_to_go
+
+	column 'This truck C'
+		dataType: double
+		isHidden
+		lineageTag: 174ad8b6-cccc-5e16-9d0b-8a291ce1b22a
+		summarizeBy: none
+		sourceColumn: this_truck
+
+	column 'Other trucks C'
+		dataType: double
+		isHidden
+		lineageTag: 5d71cca4-db73-51dc-816f-02cf1d972c19
+		summarizeBy: none
+		sourceColumn: other_trucks
+
+	partition Example = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\example.parquet"))
+				in
+				    Source

@@ -1,0 +1,4 @@
+expression DataFolder = "C:\mine-truck-downtime\data\report" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: dfff77fb-03d2-557d-a284-242d6eef5e69
+
+	annotation PBI_ResultType = Text

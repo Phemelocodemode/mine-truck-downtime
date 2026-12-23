@@ -1,0 +1,17 @@
+table Ages
+	lineageTag: 8d7e836a-db44-5334-a089-e34b91378366
+
+	column Age
+		dataType: int64
+		isKey
+		lineageTag: 8b618c46-e5a3-519f-9cb0-d235cfb9f6ea
+		summarizeBy: none
+		sourceColumn: Age
+
+	partition Ages = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Age = Int64.Type], {{400}, {800}, {1200}, {1400}, {1900}, {2400}})
+				in
+				    Source

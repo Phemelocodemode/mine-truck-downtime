@@ -1,0 +1,34 @@
+table Replay
+	lineageTag: c4c208fb-b6dc-5fe4-92ed-05208ffdef18
+
+	column Part
+		dataType: string
+		lineageTag: 8feb4bbc-38f7-59d2-aee7-b11bfbfb56a0
+		summarizeBy: none
+		sourceColumn: part
+
+	column 'Swap age'
+		dataType: int64
+		lineageTag: 449c9796-6391-596d-89f3-8c4ab0e69a8f
+		summarizeBy: none
+		sourceColumn: swap_age
+
+	column 'Parts today'
+		dataType: int64
+		lineageTag: c42aa215-2a34-5b5e-92d7-5667660ac993
+		summarizeBy: none
+		sourceColumn: parts_today
+
+	column 'Parts new'
+		dataType: int64
+		lineageTag: 7838df98-fad9-5aba-960d-57b8b764e3f2
+		summarizeBy: none
+		sourceColumn: parts_new
+
+	partition Replay = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\replay.parquet"))
+				in
+				    Source

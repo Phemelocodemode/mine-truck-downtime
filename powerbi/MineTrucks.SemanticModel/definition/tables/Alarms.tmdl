@@ -1,0 +1,91 @@
+table Alarms
+	lineageTag: 32047408-2b93-5876-9edb-7b15f138e50b
+
+	measure 'Degrees chosen' = SELECTEDVALUE(Degrees[Degrees], 8)
+		formatString: 0
+		lineageTag: 65332fbd-598a-56e7-8750-26ce6bb76d69
+
+	/// Breakdowns with an alarm at least 8 hours before
+	measure Caught = DIVIDE(SUM(Alarms[Caught early]), SUM(Alarms[Breakdowns]))
+		formatString: 0%
+		lineageTag: 762b090d-8374-56a0-bfc7-45c32a5d4258
+
+	measure 'False alarms a month' = DIVIDE(SUM(Alarms[False alarms]), 24)
+		formatString: 0.0
+		lineageTag: 4c6f5755-3581-5bb0-9c8c-da73977d6d02
+
+	measure 'Graphic: lamps' =
+			VAR _d = [Degrees chosen]
+			VAR _c0 = CALCULATE([Caught], Alarms[Rule] = "Fixed limit", Alarms[Limit] = _d) VAR _f0 = CALCULATE([False alarms a month], Alarms[Rule] = "Fixed limit", Alarms[Limit] = _d) VAR _w0 = CALCULATE(AVERAGE(Alarms[Hours ahead]), Alarms[Rule] = "Fixed limit", Alarms[Limit] = _d)
+			VAR _l0 = CONCATENATEX(GENERATESERIES(0, 99), "<circle cx='" & (58 + MOD([Value], 20) * 18) & "' cy='" & (196 + INT([Value] / 20) * 21) & "' r='7' fill='" & IF([Value] < ROUND(_c0 * 100, 0), "#DE9B35", "#EBD3BE") & "'/>", "", [Value])
+			VAR _c1 = CALCULATE([Caught], Alarms[Rule] = "Against the other trucks", Alarms[Limit] = _d) VAR _f1 = CALCULATE([False alarms a month], Alarms[Rule] = "Against the other trucks", Alarms[Limit] = _d) VAR _w1 = CALCULATE(AVERAGE(Alarms[Hours ahead]), Alarms[Rule] = "Against the other trucks", Alarms[Limit] = _d)
+			VAR _l1 = CONCATENATEX(GENERATESERIES(0, 99), "<circle cx='" & (484 + MOD([Value], 20) * 18) & "' cy='" & (196 + INT([Value] / 20) * 21) & "' r='7' fill='" & IF([Value] < ROUND(_c1 * 100, 0), "#B8452B", "#EBD3BE") & "'/>", "", [Value])
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='880' height='440' viewBox='0 0 880 440'>" & "<text x='28' y='54' font-family='Arial Black,Arial' font-size='28' font-weight='900' fill='#33211A' text-anchor='start'>Can we see it coming?</text>" & "<text x='28' y='84' font-family='Arial,Segoe UI' font-size='15' font-weight='400' fill='#7A6153' text-anchor='start'>" & "Of 100 brake pumps and turbos that broke, how many gave a warning? Alarm at " & _d & " degrees too hot" & "</text>" & "<rect x='24' y='104' width='410' height='330' rx='6' fill='#FFFFFF'/>" & "<text x='50' y='140' font-family='Arial,Segoe UI' font-size='19' font-weight='700' fill='#33211A' text-anchor='start'>A fixed limit</text>" & "<text x='50' y='164' font-family='Arial,Segoe UI' font-size='14' font-weight='400' fill='#7A6153' text-anchor='start'>Too hot for this part</text>" & _l0 & "<text x='50' y='352' font-family='Arial Black,Arial' font-size='48' font-weight='900' fill='#DE9B35' text-anchor='start'>" & FORMAT(_c0, "0%", "en-US") & "</text>" & "<text x='174' y='332' font-family='Arial,Segoe UI' font-size='15' font-weight='700' fill='#33211A' text-anchor='start'>of breakdowns</text>" & "<text x='174' y='352' font-family='Arial,Segoe UI' font-size='15' font-weight='700' fill='#33211A' text-anchor='start'>" & "seen " & FORMAT(_w0, "0", "en-US") & " hours ahead" & "</text>" & "<text x='50' y='410' font-family='Arial Black,Arial' font-size='30' font-weight='900' fill='#74808A' text-anchor='start'>" & FORMAT(_f0, "0", "en-US") & "</text>" & "<text x='128' y='408' font-family='Arial,Segoe UI' font-size='15' font-weight='700' fill='#33211A' text-anchor='start'>false alarms a month</text>" & "<rect x='450' y='104' width='410' height='330' rx='6' fill='#FFFFFF'/>" & "<text x='476' y='140' font-family='Arial,Segoe UI' font-size='19' font-weight='700' fill='#33211A' text-anchor='start'>Against the other trucks</text>" & "<text x='476' y='164' font-family='Arial,Segoe UI' font-size='14' font-weight='400' fill='#7A6153' text-anchor='start'>Too hot for this hour and this weather</text>" & _l1 & "<text x='476' y='352' font-family='Arial Black,Arial' font-size='48' font-weight='900' fill='#B8452B' text-anchor='start'>" & FORMAT(_c1, "0%", "en-US") & "</text>" & "<text x='600' y='332' font-family='Arial,Segoe UI' font-size='15' font-weight='700' fill='#33211A' text-anchor='start'>of breakdowns</text>" & "<text x='600' y='352' font-family='Arial,Segoe UI' font-size='15' font-weight='700' fill='#33211A' text-anchor='start'>" & "seen " & FORMAT(_w1, "0", "en-US") & " hours ahead" & "</text>" & "<text x='476' y='410' font-family='Arial Black,Arial' font-size='30' font-weight='900' fill='#74808A' text-anchor='start'>" & FORMAT(_f1, "0", "en-US") & "</text>" & "<text x='554' y='408' font-family='Arial,Segoe UI' font-size='15' font-weight='700' fill='#33211A' text-anchor='start'>false alarms a month</text>" & "</svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Graphics
+		lineageTag: f670ef93-b97d-5f96-ab20-728539b80d87
+		dataCategory: ImageUrl
+
+	measure 'False alarms, other trucks' = CALCULATE([False alarms a month], Alarms[Rule] = "Against the other trucks")
+		formatString: 0
+		lineageTag: 37346cc1-a1b8-5768-bfab-36bbd95b4128
+
+	measure 'False alarms, fixed limit' = CALCULATE([False alarms a month], Alarms[Rule] = "Fixed limit")
+		formatString: 0
+		lineageTag: 38d6edec-ef27-5240-ad4c-720135e88a2e
+
+	column Rule
+		dataType: string
+		lineageTag: b7624e23-63ee-5032-9211-5d86573a796a
+		summarizeBy: none
+		sourceColumn: rule
+
+	column Limit
+		dataType: int64
+		lineageTag: 335f9363-a0ff-57f3-b2c0-ec171c6bfefb
+		summarizeBy: none
+		sourceColumn: degrees
+
+	column Part
+		dataType: string
+		lineageTag: 462ab741-0ecc-5f65-9c4b-4670f6d7001e
+		summarizeBy: none
+		sourceColumn: part
+
+	column Year
+		dataType: int64
+		lineageTag: 45b8b75d-3160-5c24-a6d2-de8d9e8016f5
+		summarizeBy: none
+		sourceColumn: year
+
+	column Breakdowns
+		dataType: int64
+		lineageTag: 7d6fa82d-4e1f-5938-95e4-0106df705b06
+		summarizeBy: none
+		sourceColumn: breakdowns
+
+	column 'Caught early'
+		dataType: int64
+		lineageTag: 3606e682-894f-568e-a913-50069ed8033f
+		summarizeBy: none
+		sourceColumn: caught
+
+	column 'False alarms'
+		dataType: int64
+		lineageTag: 4b9e9195-e1c7-513c-9d83-9f011f8c67ec
+		summarizeBy: none
+		sourceColumn: false_alarms
+
+	column 'Hours ahead'
+		dataType: double
+		lineageTag: adcef7ab-19e4-5e54-a6a5-bf9def918f94
+		summarizeBy: none
+		sourceColumn: hours_ahead
+
+	partition Alarms = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\alarms.parquet"))
+				in
+				    Source

@@ -1,0 +1,17 @@
+table Degrees
+	lineageTag: af5f3164-726a-5d16-9e4d-68546978bec6
+
+	column Degrees
+		dataType: int64
+		isKey
+		lineageTag: 0ae67c01-da65-5f8f-9f9d-423be4d8cd28
+		summarizeBy: none
+		sourceColumn: Degrees
+
+	partition Degrees = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Degrees = Int64.Type], {{4}, {6}, {8}, {10}, {12}, {14}, {16}})
+				in
+				    Source

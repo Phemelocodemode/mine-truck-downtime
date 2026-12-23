@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MineTrucks"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "685b1e94-c71c-506c-8fc1-4ff1fbfefb0a"
+  }
+}
